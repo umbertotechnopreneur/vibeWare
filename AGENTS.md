@@ -70,6 +70,12 @@ unless the owner requests another language.
   established. Do not describe raster assets as SVG or vector masters.
 - Do not imply universal AI usage, human review, endorsement or verified quality.
 
+## Windows releases using VibeWare Licensing
+
+- Deliver a portable ZIP or an MSI for a Windows release that uses the shared trial. Include the signed `VibeWare.Licensing.dll` and the relevant license notices. Coordinate the DLL version with VibeWare.
+- Sign the DLL, application executables and MSI with the Certum certificate `Open Source Developer Umberto Giacobbi` via SimplySign Desktop and use the Certum timestamp service. Verify the signatures before distribution.
+- Start the 21-day trial on first use, per Windows user and product. Give the MSI and portable ZIP the same product ID so they share the trial. After expiry, show a notice on startup with a **Continue** action and keep all features available.
+
 ## Publication and related software
 
 The canonical manifesto URL is
