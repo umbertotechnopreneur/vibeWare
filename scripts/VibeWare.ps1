@@ -18,6 +18,28 @@ $tasks = [ordered]@{
     'status' = { git status --short --branch }
     'assets' = { Get-ChildItem -Path ./press-kit/assets -File -Recurse | Select-Object -ExpandProperty Name }
     'animation' = { & pwsh -NoProfile -File ./tools/Build-FloppyAnimation.ps1 -WorkDirectory $runPath @Options }
+    'licensing' = {
+        $project = 'src/VibeWare.Licensing/VibeWare.Licensing.csproj'
+        $compilePath = Join-Path $runPath 'compile'
+        $buildArtifacts = "-p:ArtifactsPath=$(Join-Path $runPath 'build')"
+        try {
+            dotnet build $project --configuration Release --output $compilePath $buildArtifacts -p:UseSharedCompilation=false
+            $binary = Join-Path $compilePath 'VibeWare.Licensing.dll'
+            & (Join-Path $repository 'tools/Sign-LicensingAssembly.ps1') -Path $binary
+            $hash = (Get-FileHash -LiteralPath $binary -Algorithm SHA256).Hash
+            $template = Get-Content -LiteralPath 'src/VibeWare.Licensing/VibeWare.Licensing.props.in' -Raw
+            $properties = Join-Path $compilePath 'VibeWare.Licensing.props'
+            [IO.File]::WriteAllText($properties, $template.Replace('@SHA256@', $hash))
+            $output = [IO.Directory]::CreateDirectory((Join-Path $artifactRoot.FullName 'licensing'))
+            if ($output.Attributes -band [IO.FileAttributes]::ReparsePoint) { throw 'Linked licensing output directory.' }
+            $destination = Join-Path $output.FullName 'VibeWare.Licensing.dll'
+            [IO.File]::Move($binary, $destination, $true)
+            [IO.File]::Move($properties, (Join-Path $output.FullName 'VibeWare.Licensing.props'), $true)
+            Get-FileHash -LiteralPath $destination -Algorithm SHA256
+        } finally {
+            dotnet clean $project --configuration Release --output $compilePath $buildArtifacts --verbosity quiet
+        }
+    }
 }
 if ($Help -or $Command -eq 'help' -or ($Command -eq 'menu' -and [Console]::IsInputRedirected)) {
     Write-Output "Usage: VibeWare.ps1 -Command <task> [options]"

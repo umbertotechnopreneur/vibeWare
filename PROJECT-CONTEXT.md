@@ -6,7 +6,7 @@ Last consolidated: **8 October 2026**, Asia/Saigon.
 
 This public repository maintains the VibeWare manifesto, approved identity, press assets and reusable templates. VibeWare is Umberto Giacobbi’s label for work shaped by human intent, executed with AI and evaluated under human responsibility.
 
-The repository is the source for the brand and its documentation. It is not an application repository, software release channel or quality certification service.
+The repository is the source for the brand, its documentation and the shared VibeWare licensing library. Applications publish through their own repositories.
 
 ## Sources of truth
 

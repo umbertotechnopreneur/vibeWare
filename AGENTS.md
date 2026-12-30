@@ -21,7 +21,10 @@
 ## Scope and orientation
 
 This is Umberto Giacobbi's VibeWare brand repository. It holds the manifesto,
-brand artwork, press kit, asset provenance and source-header template. The
+brand artwork, press kit, asset provenance, source-header template and the shared
+licensing library in `src/VibeWare.Licensing`. Use
+`scripts/VibeWare.ps1 -Command licensing` to build and sign its managed DLL
+and generate the corresponding MSBuild reference. The
 portable Photo Organizer is maintained in a separate workspace; an Ai-Toolbox
 handover does not authorize importing that application here.
 
