@@ -1,12 +1,13 @@
 param(
-    [string]$ProjectRoot = (Split-Path -Parent $PSScriptRoot)
+    [string]$ProjectRoot = (Split-Path -Parent $PSScriptRoot),
+    [string]$WorkDirectory
 )
 
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Drawing
 $ffmpeg = (Get-Command ffmpeg -ErrorAction Stop).Source
 $assetDirectory = Join-Path $ProjectRoot 'press-kit\assets\boot'
-$frameDirectory = Join-Path $ProjectRoot 'tmp\floppy-animation'
+$frameDirectory = if ($WorkDirectory) { $WorkDirectory } else { Join-Path $ProjectRoot 'artifacts/tmp/floppy-animation' }
 [void][System.IO.Directory]::CreateDirectory($frameDirectory)
 $logo = [System.Drawing.Image]::FromFile((Join-Path $ProjectRoot 'Branding\vibeware-logo.png'))
 $slot = [System.Drawing.Image]::FromFile((Join-Path $assetDirectory 'vibeware-slot-imagegen.png'))
@@ -55,8 +56,10 @@ try {
     $slot.Dispose()
 }
 
-$output = Join-Path $assetDirectory 'vibeware-floppy-insert-transparent.gif'
+$output = Join-Path $frameDirectory 'vibeware-floppy-insert-transparent.gif'
 # Full frames avoid stale pixels from the previous disk position on transparent players.
 & $ffmpeg -hide_banner -loglevel error -y -framerate $frameRate -i (Join-Path $frameDirectory 'frame-%03d.png') -frames:v $frameCount -filter_complex '[0:v]split[a][b];[a]palettegen=reserve_transparent=1:stats_mode=full[p];[b][p]paletteuse=dither=none:alpha_threshold=128' -gifflags 0 -loop 0 $output
 if ($LASTEXITCODE -ne 0) { throw 'FFmpeg could not encode the floppy animation.' }
-Write-Output "Created $output ($frameCount frames, opening and disk width $diskWidth px)."
+$destination = Join-Path $ProjectRoot 'artifacts/vibeware-floppy-insert-transparent.gif'
+[IO.File]::Move($output, $destination, $true)
+Write-Output "Created $destination ($frameCount frames, opening and disk width $diskWidth px)."
